@@ -27,3 +27,51 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/001_create_tables.sql
 The migration creates `events`, `tickets`, `messages`, and `knowledge_base`. The
 poller records each incoming Gmail message and uses the Gmail message ID to avoid
 processing it twice.
+
+## Knowledge base
+
+The support policies are stored as Markdown files in `knowledge_base/`. To load
+or refresh them in the local database, run:
+
+```bash
+./.venv/bin/python -m scripts.seed_knowledge_base
+```
+
+The seed script upserts entries by section and title, so rerunning it updates
+existing entries instead of creating duplicates.
+
+## OpenAI models
+
+Add your API key to the local, git-ignored `.env` file:
+
+```dotenv
+OPENAI_API_KEY=your-key
+CLASSIFIER_MODEL=openai:gpt-6-luna
+AGENT_MODEL=openai:gpt-6-luna
+```
+
+The classifier and agent both use GPT-6 Luna to keep model costs low. The agent
+reads relevant knowledge-base sections and drafts the response. Python rules
+make the final reply-or-escalate decision.
+
+## AI evaluations
+
+The 18 golden cases in `evals/golden_emails.py` check the expected topic and
+reply-or-escalate action. Run them with:
+
+```bash
+./.venv/bin/python -m evals.run_evals
+```
+
+This makes OpenAI API calls for the cases and reads the local knowledge base,
+but it does not connect to Gmail or send messages. Importing the eval module
+does not run the cases.
+
+## AI playground
+
+Open `playground/try_pipeline.py` in VS Code and run its setup cells in the
+Jupyter Interactive Window. Then run `await ask_and_run()` in a new cell to enter
+a fresh question, or call `await run_playground("Your question")`. It displays
+the classifier output, agent draft (when used), and final Python decision. No
+question runs automatically. It calls OpenAI and reads knowledge-base entries
+from Postgres, but does not contact Gmail or save tickets/messages.
