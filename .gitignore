@@ -15,3 +15,8 @@ node_modules/
 dashboard/dist/
 # macOS metadata
 .DS_Store
+
+# Dashboard build metadata
+*.tsbuildinfo
+/dashboard/vite.config.js
+/dashboard/vite.config.d.ts

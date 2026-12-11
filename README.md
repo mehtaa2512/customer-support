@@ -28,6 +28,44 @@ The migration creates `events`, `tickets`, `messages`, and `knowledge_base`. The
 poller records each incoming Gmail message and uses the Gmail message ID to avoid
 processing it twice.
 
+## Local dashboard
+
+The dashboard is served by FastAPI and reads and updates the same local
+PostgreSQL database configured by `DATABASE_URL`. Set a private dashboard login
+in your ignored `.env` file before starting the API:
+
+```dotenv
+DASHBOARD_USERNAME=admin
+DASHBOARD_PASSWORD=choose-a-long-local-password
+```
+
+Install the frontend dependencies once:
+
+```bash
+cd dashboard && npm install
+```
+
+Run the API and React development server in separate terminals:
+
+```bash
+./.venv/bin/fastapi dev app/main.py
+```
+
+```bash
+cd dashboard && npm run dev
+```
+
+Open the Vite URL, usually <http://127.0.0.1:5173>. The Activity page shows
+processing events, Tickets shows saved conversations, and Knowledge base edits
+entries directly in local PostgreSQL. If the knowledge-base table is empty, load
+the Markdown files with `./.venv/bin/python -m scripts.seed_knowledge_base`.
+To serve the built React app from FastAPI at <http://127.0.0.1:8000>, run
+`cd dashboard && npm run build` first.
+
+The **Check inbox now** button contacts Gmail and runs the normal processing
+pipeline; it can send replies to customers. The dashboard itself does not send
+email merely by viewing activity, tickets, or knowledge-base entries.
+
 ## Knowledge base
 
 The support policies are stored as Markdown files in `knowledge_base/`. To load
