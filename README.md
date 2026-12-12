@@ -1,9 +1,10 @@
 # Customer support automation
 
+For coding-agent orientation, read [`AGENTS.md`](AGENTS.md), [`context.md`](context.md), and [`skills.md`](skills.md). Claude Code also reads [`CLAUDE.md`](CLAUDE.md), which points to the shared guidance.
+
 ## Local PostgreSQL database
 
-This project uses a regular local PostgreSQL server; Supabase and its CLI are not
-required. Install and start PostgreSQL for your operating system, then create the
+This project uses a regular local PostgreSQL server; Install and start PostgreSQL for your operating system, then create the
 development database:
 
 ```bash
@@ -18,33 +19,32 @@ for example:
 DATABASE_URL=postgresql://YOUR_USER:YOUR_PASSWORD@localhost:5432/customer_support
 ```
 
-Apply the schema from the repository root:
+Load the local values into your terminal before running the database command:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/001_create_tables.sql
+set -a; source .env; set +a
 ```
 
-After creating the base schema, apply these additional migrations:
+For a **new, empty database**, create every application table by running the
+bootstrap script from the repository root:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/002_add_resolved_ticket_status.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/setup.sql
 ```
 
-For admin-only ticket comments, apply:
+The script applies all migrations in order. It creates these tables:
 
-```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/003_create_ticket_comments.sql
-```
+- `events` — processing status and attempts for each Gmail message
+- `tickets` — one support ticket per Gmail thread
+- `messages` — incoming and outgoing messages linked to tickets
+- `knowledge_base` — support policy entries
+- `ticket_comments` — private admin comments on tickets
+- `dashboard_logins` — last-login timestamps used for new-message notifications
 
-For login-based new-message notifications and automatic-poll coordination, apply:
-
-```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/004_track_dashboard_logins.sql
-```
-
-The migration creates `events`, `tickets`, `messages`, and `knowledge_base`. The
-poller records each incoming Gmail message and uses the Gmail message ID to avoid
-processing it twice.
+The poller uses each Gmail message ID to avoid processing it twice. The bootstrap
+script is for a fresh database; for an existing database, apply only migrations
+that have not already run. The individual migration files are the schema source
+of truth, and `database/setup.sql` includes each one in order.
 
 ## Local dashboard
 
