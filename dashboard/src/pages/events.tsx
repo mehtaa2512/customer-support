@@ -8,7 +8,6 @@ export function EventsPage() {
   const [events, setEvents] = useState<SupportEvent[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
-  const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -28,23 +27,11 @@ export function EventsPage() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
-
-  async function checkInbox() {
-    if (!window.confirm("This checks Gmail and may classify and send replies to customers. Continue?")) return;
-    setChecking(true);
-    setError("");
-    try {
-      const result = await api<{ messages: number }>("/poll", { method: "POST" });
-      await load();
-      window.dispatchEvent(new CustomEvent("dashboard-toast", {
-        detail: `Inbox check complete. ${result.messages} message(s) found.`,
-      }));
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Inbox check failed.");
-    } finally {
-      setChecking(false);
-    }
-  }
+  useEffect(() => {
+    const refreshAfterPoll = () => { void load(); };
+    window.addEventListener("dashboard-poll-complete", refreshAfterPoll);
+    return () => window.removeEventListener("dashboard-poll-complete", refreshAfterPoll);
+  }, [load]);
 
   const failed = events.filter((event) => event.status === "failed").length;
   const escalated = tickets.filter((ticket) => ticket.status === "escalated").length;
@@ -54,8 +41,7 @@ export function EventsPage() {
       <PageHeader
         eyebrow="INBOX OPERATIONS"
         title="Activity"
-        description="Recent email processing from your support inbox."
-        actions={<Button variant="primary" disabled={checking} onClick={checkInbox}>{checking ? "Checking…" : "Check inbox now ↗"}</Button>}
+        description="Recent email processing. Inbox checks run automatically while you’re signed in."
       />
       <ErrorMessage message={error} />
       <div className="stats-grid">

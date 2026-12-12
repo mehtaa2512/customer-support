@@ -48,6 +48,12 @@ def process(gmail: Gmail, message_id: str) -> tuple[str, dict]:
     )
     db.save_message(ticket_id, message_id, "in", sender, get_body(message))
 
+    ticket = db.get_ticket(ticket_id)
+    if ticket is not None and ticket["status"] == "resolved":
+        # Preserve the new inbound message in the conversation, but do not
+        # restart AI processing or send another reply after an admin resolved it.
+        return "skipped", {"reason": "ticket is already resolved"}
+
     thread = gmail.get_thread(message["threadId"])
     if gmail.is_escalated(thread):
         # A colleague owns this thread until they remove the needs-human label.

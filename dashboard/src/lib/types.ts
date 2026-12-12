@@ -28,6 +28,24 @@ export type Message = {
   created_at: string;
 };
 
+export type TicketComment = {
+  id: number;
+  ticket_id: number;
+  author: string;
+  body: string;
+  created_at: string;
+};
+
+export type NewMessageNotification = {
+  gmail_message_id: string;
+  ticket_id: number;
+  from_address: string;
+  body: string;
+  created_at: string;
+  subject: string;
+  customer_email: string;
+};
+
 export type Entry = {
   id: number;
   section: string;

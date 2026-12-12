@@ -1,6 +1,7 @@
 import logging
 import time
 
+from app import db
 from app.config import settings
 from app.gmail import Gmail
 from app.pipeline import handle_message
@@ -11,16 +12,21 @@ logging.basicConfig(
 logger = logging.getLogger("poller")
 
 
-def poll_once() -> int:
-    gmail = Gmail()
-    message_ids = gmail.list_new_message_ids()
-    for message_id in message_ids:
-        try:
-            handle_message(gmail, message_id)
-        except Exception:
-            # One bad email must not stop the loop.
-            logger.exception("Failed to process %s", message_id)
-    return len(message_ids)
+def poll_once() -> int | None:
+    with db.acquire_poll_lock() as acquired:
+        if not acquired:
+            logger.info("A poll is already running; skipping this request")
+            return None
+
+        gmail = Gmail()
+        message_ids = gmail.list_new_message_ids()
+        for message_id in message_ids:
+            try:
+                handle_message(gmail, message_id)
+            except Exception:
+                # One bad email must not stop the loop.
+                logger.exception("Failed to process %s", message_id)
+        return len(message_ids)
 
 
 def main() -> None:

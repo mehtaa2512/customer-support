@@ -24,6 +24,24 @@ Apply the schema from the repository root:
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/001_create_tables.sql
 ```
 
+After creating the base schema, apply these additional migrations:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/002_add_resolved_ticket_status.sql
+```
+
+For admin-only ticket comments, apply:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/003_create_ticket_comments.sql
+```
+
+For login-based new-message notifications and automatic-poll coordination, apply:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/004_track_dashboard_logins.sql
+```
+
 The migration creates `events`, `tickets`, `messages`, and `knowledge_base`. The
 poller records each incoming Gmail message and uses the Gmail message ID to avoid
 processing it twice.
@@ -55,16 +73,26 @@ Run the API and React development server in separate terminals:
 cd dashboard && npm run dev
 ```
 
-Open the Vite URL, usually <http://127.0.0.1:5173>. The Activity page shows
-processing events, Tickets shows saved conversations, and Knowledge base edits
-entries directly in local PostgreSQL. If the knowledge-base table is empty, load
-the Markdown files with `./.venv/bin/python -m scripts.seed_knowledge_base`.
+Open the Vite URL, usually <http://127.0.0.1:5173>. While the dashboard is open
+and you are signed in, it checks Gmail automatically at `POLL_INTERVAL_SECONDS`
+(60 seconds by default). The Activity page shows processing events, Tickets
+shows saved conversations, Knowledge base edits entries directly in local
+PostgreSQL, and New messages highlights customer messages since your previous
+login. If the knowledge-base table is empty, load the Markdown files with
+`./.venv/bin/python -m scripts.seed_knowledge_base`.
 To serve the built React app from FastAPI at <http://127.0.0.1:8000>, run
 `cd dashboard && npm run build` first.
 
-The **Check inbox now** button contacts Gmail and runs the normal processing
-pipeline; it can send replies to customers. The dashboard itself does not send
-email merely by viewing activity, tickets, or knowledge-base entries.
+Automatic inbox checks contact Gmail and run the normal processing pipeline;
+they can send replies to customers. Stop the separate terminal poller when using
+the dashboard scheduler. A PostgreSQL advisory lock prevents overlapping poll
+runs if another poll request is already active.
+
+Admins can add private comments, send customer emails and set a ticket to
+`answered` or `resolved`, resolve without sending an email, and reopen resolved
+tickets. Reopened threads remain human-managed. Inbound messages on resolved
+threads are saved to the ticket history and skipped by the AI pipeline, so no
+automatic follow-up reply is sent.
 
 ## Knowledge base
 
