@@ -146,6 +146,51 @@ This makes OpenAI API calls for the cases and reads the local knowledge base,
 but it does not connect to Gmail or send messages. Importing the eval module
 does not run the cases.
 
+### DSPy classifier experiment
+
+DSPy is installed in the development dependency group and is used only for an
+offline classifier comparison. The golden cases have separate `needs_human`
+labels because the final pipeline can escalate later even when the classifier
+does not. Compare DSPy and the current Pydantic AI classifier on all cases with:
+
+```bash
+uv run python -m evals.run_dspy_experiment
+```
+
+To compile a bounded few-shot DSPy program on 12 cases and evaluate on a fixed
+6-case holdout, run:
+
+```bash
+uv run python -m evals.run_dspy_experiment --optimize
+```
+
+Both commands make model calls; optimization makes additional calls. Compiled
+state is saved under ignored `.local/dspy/`. The experiment does not access
+Gmail, send messages, write tickets, or alter the production classifier. The
+18-case set is too small to treat the holdout result as a reliable benchmark.
+
+For a comparison on 10 additional synthetic threads, run:
+
+```bash
+uv run python -m evals.run_dspy_new_benchmark
+```
+
+This makes 20 model calls, one per classifier per thread. Expected labels are
+kept in a separate answer-key file and used only for scoring, never sent to
+either classifier. This runner does not call the reply agent, access Gmail, or
+write to PostgreSQL.
+
+For a separate 12-thread synthetic holdout, run:
+
+```bash
+uv run python -m evals.run_dspy_unseen_benchmark
+```
+
+This compares both classifiers without optimizing on these emails. It makes up
+to 24 classifier calls; only email text is passed to the classifiers, and the
+separate answer key is used only for scoring. Predictions are cached under
+ignored `.local/dspy/`. It does not access Gmail or PostgreSQL.
+
 ## AI playground
 
 Open `playground/try_pipeline.py` in VS Code and run its setup cells in the

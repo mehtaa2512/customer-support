@@ -14,6 +14,7 @@ credentials.json
 node_modules/
 dashboard/dist/
 .local/langfuse/
+.local/dspy/
 # macOS metadata
 .DS_Store
 

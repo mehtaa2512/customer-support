@@ -14,6 +14,8 @@ Before changing code, read [`context.md`](context.md) for the architecture and [
 - The classifier and reply writer use Pydantic AI agents with structured Pydantic outputs. The reply agent reads policy from the PostgreSQL `knowledge_base`; deterministic rules in `app/ai/rules.py` and `_build_trace` in `app/ai/decide.py` can force escalation.
 - Optional Langfuse tracing is configured in `app/observability.py` and enabled with `LANGFUSE_TRACING_ENABLED`. Traces can contain prompt text, customer messages, tool results, and generated replies. Keep local traces local unless data handling is explicitly reviewed; never commit Langfuse keys or trace content.
 - Keep local-only paths (playground and evals) isolated from Gmail and ticket writes. Evals make model calls and can incur API costs.
+- DSPy is an offline classifier experiment under `evals/`; do not route production traffic through it without a measured evaluation and an explicit implementation change. DSPy optimization makes additional model calls.
+- New synthetic DSPy benchmark emails and their answer key are stored separately; never include labels/rationales in classifier input. Its comparison runner calls only the two classifiers, not the reply agent or Gmail.
 
 ## Useful entry points
 

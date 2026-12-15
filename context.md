@@ -39,5 +39,8 @@ For a new database, run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/set
 
 - `playground/try_pipeline.py` runs one explicitly supplied question through the classifier/agent/decision stages. It does not connect to Gmail or write ticket/message rows, but it does call the configured model and read PostgreSQL knowledge-base entries.
 - `evals/run_evals.py` evaluates the 18 golden email cases without Gmail or ticket writes. It makes model calls and can incur API costs.
+- `evals/run_dspy_experiment.py` compares an experimental DSPy classifier with the production Pydantic AI classifier. Golden cases include separate `needs_human` labels because final pipeline escalation can also come from later deterministic/reply-agent rules. DSPy remains outside production.
+- `evals/run_dspy_new_benchmark.py` compares both classifiers on 10 new synthetic threads; inputs in `new_benchmark_emails.py` and expected labels/rationales in `new_benchmark_labels.py` are separate. It makes 20 model calls and does not invoke the reply agent or Gmail.
+- `evals/run_dspy_unseen_benchmark.py` compares both classifiers on 12 fresh synthetic threads; inputs and answer key are separate, and the answer key is used only for scoring. Its predictions are cached separately under ignored `.local/dspy/`.
 
 See [`skills.md`](skills.md) for clone setup, run commands, and common debugging queries.

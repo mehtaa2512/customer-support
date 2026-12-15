@@ -54,6 +54,9 @@ This is a repository workflow guide for coding agents and maintainers. It is not
 
 - In VS Code Jupyter, open `playground/try_pipeline.py`, run setup cells, then call `await ask_and_run()` for a fresh prompt or `await run_playground("...question...")`. No question is submitted automatically. This uses OpenAI and local PostgreSQL knowledge-base reads, but never Gmail or ticket/message writes.
 - Run `uv run python -m evals.run_evals` to evaluate the 18 golden cases. This uses model API calls, not Gmail. Avoid repeated runs unless needed because they may cost money.
+- Run `uv run python -m evals.run_dspy_experiment` to compare current and DSPy classifier outputs on the labeled golden cases. `uv run python -m evals.run_dspy_experiment --optimize` compiles DSPy on 12 cases and evaluates on a fixed 6-case holdout; it makes extra model calls and saves the compiled state under ignored `.local/dspy/`. This is experimental and does not change production behavior.
+- Run `uv run python -m evals.run_dspy_new_benchmark` to compare both classifiers on 10 newly created synthetic threads. It makes 20 model calls. The email text and answer key are separate, and only email text is passed to the classifiers. It does not call the reply agent or access Gmail/PostgreSQL.
+- Run `uv run python -m evals.run_dspy_unseen_benchmark` to compare both classifiers on 12 fresh synthetic threads not used for optimization. It makes up to 24 model calls, keeps the answer key separate, and caches predictions under ignored `.local/dspy/`. It does not access Gmail or PostgreSQL.
 
 ## Local Langfuse tracing
 

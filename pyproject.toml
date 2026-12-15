@@ -17,6 +17,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "dspy>=3.5.0",
     "google-auth-oauthlib>=1.5.0",
     "ipykernel>=7.4.0",
     "nest-asyncio>=1.6.0",
