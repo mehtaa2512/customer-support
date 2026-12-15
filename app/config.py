@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     poll_interval_seconds: int = 60
     dashboard_username: str = "admin"
     dashboard_password: str = ""
+    langfuse_tracing_enabled: bool = False
+    langfuse_public_key: str = ""
+    langfuse_secret_key: str = ""
+    langfuse_base_url: str = "http://127.0.0.1:3000"
+    langfuse_tracing_environment: str = "development"
 
 
 settings = Settings()

@@ -30,6 +30,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.ai.decide import DecisionTrace, evaluate_async
+from app.observability import flush_langfuse
 
 # %% Call this once for each question. It prints each stage of the result.
 async def run_playground(
@@ -40,6 +41,7 @@ async def run_playground(
 
     thread = f"Subject: Playground question\n\nCustomer (playground):\n{question.strip()}"
     trace = await evaluate_async(thread, has_attachments=has_attachments)
+    flush_langfuse()
 
     print(f"=== QUESTION USED ===\n{question}")
     print("=== CLASSIFIER ===")

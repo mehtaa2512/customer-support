@@ -10,6 +10,7 @@ Harbor & Pine Customer Support Automation is a local-first support-email workflo
 - **Database:** local PostgreSQL configured by `DATABASE_URL`.
 - **Frontend:** React 18 + TypeScript + Vite in `dashboard/`.
 - **AI:** `CLASSIFIER_MODEL` and `AGENT_MODEL` choose Pydantic AI model identifiers; `.env.example` currently selects `openai:gpt-6-luna` for both. `OPENAI_API_KEY` is read from `.env`/environment.
+- **AI traces:** Optional Langfuse instrumentation records a parent decision trace and Pydantic AI model/tool observations. It is controlled by `LANGFUSE_TRACING_ENABLED`; the local instance is separate from application PostgreSQL.
 - **Mailbox:** Gmail OAuth refresh-token credentials in `.env`; `credentials.json` is used only by the local OAuth token helper.
 
 ## Email-to-ticket flow

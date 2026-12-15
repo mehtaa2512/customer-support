@@ -106,6 +106,19 @@ or refresh them in the local database, run:
 The seed script upserts entries by section and title, so rerunning it updates
 existing entries instead of creating duplicates.
 
+## Local Langfuse tracing
+
+The project can send Pydantic AI traces to a local Langfuse instance. Add the
+project API keys from **Project Settings → API Keys** to the git-ignored `.env`
+file, set `LANGFUSE_BASE_URL=http://127.0.0.1:3000`, and enable tracing with
+`LANGFUSE_TRACING_ENABLED=true`. The classifier, reply agent, and knowledge-base
+tool calls appear under a `support-email-decision` trace. The playground flushes
+each trace after a run so it appears promptly.
+
+Traces can contain full email text, model output, and knowledge-base results.
+Keep this destination local for now, and use the playground to learn the trace
+view before allowing production mailbox traffic to generate traces.
+
 ## OpenAI models
 
 Add your API key to the local, git-ignored `.env` file:

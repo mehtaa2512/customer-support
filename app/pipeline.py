@@ -3,6 +3,7 @@ from email.utils import parseaddr
 
 from app import db
 from app.ai.decide import decide
+from app.observability import trace_session
 from app.gmail import (
     ESCALATED_LABEL,
     PROCESSED_LABEL,
@@ -59,10 +60,11 @@ def process(gmail: Gmail, message_id: str) -> tuple[str, dict]:
         # A colleague owns this thread until they remove the needs-human label.
         return "skipped", {"reason": "thread is escalated"}
 
-    decision = decide(
-        format_thread(thread, gmail.address),
-        has_attachments(message),
-    )
+    with trace_session(f"ticket-{ticket_id}"):
+        decision = decide(
+            format_thread(thread, gmail.address),
+            has_attachments(message),
+        )
     sent = gmail.send_reply(message, decision.reply)
     db.save_message(ticket_id, sent["id"], "out", gmail.address, decision.reply)
 

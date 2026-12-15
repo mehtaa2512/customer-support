@@ -55,6 +55,13 @@ This is a repository workflow guide for coding agents and maintainers. It is not
 - In VS Code Jupyter, open `playground/try_pipeline.py`, run setup cells, then call `await ask_and_run()` for a fresh prompt or `await run_playground("...question...")`. No question is submitted automatically. This uses OpenAI and local PostgreSQL knowledge-base reads, but never Gmail or ticket/message writes.
 - Run `uv run python -m evals.run_evals` to evaluate the 18 golden cases. This uses model API calls, not Gmail. Avoid repeated runs unless needed because they may cost money.
 
+## Local Langfuse tracing
+
+- The self-hosted dashboard is at `http://127.0.0.1:3000`; its data is stored in Docker volumes, separate from the support database. The local Compose checkout/config lives under git-ignored `.local/langfuse/`.
+- Add the project public/secret keys and `LANGFUSE_BASE_URL=http://127.0.0.1:3000` to `.env`, then set `LANGFUSE_TRACING_ENABLED=true`. Never commit these keys.
+- Start the local stack from `.local/langfuse/` with `docker-compose up -d langfuse-web langfuse-worker postgres clickhouse redis minio`; stop it with `docker-compose down` (this keeps volumes/data).
+- Run one question through the playground to create a trace named `support-email-decision`. The Pydantic AI agents and KB tool calls appear in that trace; production Gmail runs group traces by internal ticket ID. Traces can include complete prompts, messages, KB results, and replies. The current base URL is localhost, but review masking and retention before using any external Langfuse deployment.
+
 ## Change checklist
 
 - Database change: add the next numbered migration; update `context.md`, `README.md`, and setup commands as needed.

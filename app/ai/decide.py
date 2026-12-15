@@ -4,6 +4,7 @@ from app.ai.agent import write_reply, write_reply_async
 from app.ai.classifier import classify, classify_async
 from app.ai.rules import CUSTOMER_STEPS, resolve_issue
 from app.ai.schemas import AgentReply, Classification, Decision
+from app.observability import trace_workflow
 
 
 @dataclass
@@ -57,6 +58,7 @@ def _build_trace(
     return DecisionTrace(classification, answer, decision)
 
 
+@trace_workflow("support-email-decision")
 def evaluate(thread: str, has_attachments: bool = False) -> DecisionTrace:
     """Run synchronously for the poller and expose each intermediate result."""
     classification = classify(thread)
@@ -66,6 +68,7 @@ def evaluate(thread: str, has_attachments: bool = False) -> DecisionTrace:
     return _build_trace(classification, answer)
 
 
+@trace_workflow("support-email-decision")
 async def evaluate_async(
     thread: str, has_attachments: bool = False
 ) -> DecisionTrace:

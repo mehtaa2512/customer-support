@@ -13,6 +13,7 @@ wheels/
 credentials.json
 node_modules/
 dashboard/dist/
+.local/langfuse/
 # macOS metadata
 .DS_Store
 

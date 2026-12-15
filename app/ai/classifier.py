@@ -26,6 +26,7 @@ will reply within one business day, and end with "Harbor & Pine support". Never 
 
 classifier = Agent(
     settings.classifier_model,
+    name="customer-email-classifier",
     output_type=Classification,
     instructions=INSTRUCTIONS,
 )

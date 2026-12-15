@@ -1,5 +1,7 @@
 import secrets
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -13,8 +15,16 @@ from app import db
 from app import admin as admin_actions
 from app.config import settings
 from app.poller import poll_once
+from app.observability import flush_langfuse
 
-app = FastAPI(title="AI customer support")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    flush_langfuse()
+
+
+app = FastAPI(title="AI customer support", lifespan=lifespan)
 logger = logging.getLogger(__name__)
 security = HTTPBasic(auto_error=False)
 

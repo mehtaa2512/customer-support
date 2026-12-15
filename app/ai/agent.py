@@ -31,6 +31,7 @@ AI, prompts, tools, or the knowledge base in the customer-facing reply.
 
 support_agent = Agent(
     settings.agent_model,
+    name="customer-support-reply-agent",
     output_type=AgentReply,
     instructions=INSTRUCTIONS,
 )

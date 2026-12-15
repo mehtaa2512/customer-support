@@ -5,6 +5,7 @@ from pydantic_evals import Case, Dataset
 from pydantic_evals.evaluators import Evaluator, EvaluatorContext
 
 from app.ai.decide import evaluate_async
+from app.observability import flush_langfuse
 from app.ai.schemas import Decision
 from evals.golden_emails import GOLDEN_EMAILS
 
@@ -51,5 +52,6 @@ if __name__ == "__main__":
         report.print(
             include_input=False, include_output=True, include_durations=False
         )
+        flush_langfuse()
 
     asyncio.run(main())

@@ -12,6 +12,7 @@ Before changing code, read [`context.md`](context.md) for the architecture and [
 - Treat Gmail behavior as externally visible: `/api/poll` and the dashboard's automatic polling read Gmail, modify labels, and can send customer replies through the AI pipeline. Do not trigger live polling just to inspect code.
 - Preserve escalation and resolved-ticket safeguards. Human-owned threads must not receive another automatic AI reply. Inbound email history is stored before those checks.
 - The classifier and reply writer use Pydantic AI agents with structured Pydantic outputs. The reply agent reads policy from the PostgreSQL `knowledge_base`; deterministic rules in `app/ai/rules.py` and `_build_trace` in `app/ai/decide.py` can force escalation.
+- Optional Langfuse tracing is configured in `app/observability.py` and enabled with `LANGFUSE_TRACING_ENABLED`. Traces can contain prompt text, customer messages, tool results, and generated replies. Keep local traces local unless data handling is explicitly reviewed; never commit Langfuse keys or trace content.
 - Keep local-only paths (playground and evals) isolated from Gmail and ticket writes. Evals make model calls and can incur API costs.
 
 ## Useful entry points
